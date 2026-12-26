@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>UWU POP! ✨ Kawaii Sticker Puzzle</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #2b213a;
+    font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #phone-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 460px;
+    max-height: 920px;
+    background: #fff5f8;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 500px) {
+    #phone-wrapper {
+      height: 94vh;
+      border-radius: 36px;
+      border: 8px solid #ffffff;
+    }
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #ui-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: env(safe-area-inset-top, 14px) 16px env(safe-area-inset-bottom, 16px) 16px;
+  }
+
+  .top-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sticker-badge {
+    background: #ffffff;
+    border: 3px solid #3a2648;
+    border-radius: 20px;
+    padding: 6px 14px;
+    box-shadow: 0 4px 0 #3a2648;
+    color: #3a2648;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+  }
+
+  .score-box {
+    font-size: 20px;
+    color: #ff4d8d;
+  }
+
+  .best-box {
+    font-size: 13px;
+    background: #fff3b0;
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    background: #ffffff;
+    border: 3px solid #3a2648;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    box-shadow: 0 4px 0 #3a2648;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .icon-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #3a2648;
+  }
+
+  .fever-container {
+    width: 100%;
+    background: #ffffff;
+    border: 3px solid #3a2648;
+    border-radius: 16px;
+    height: 22px;
+    padding: 2px;
+    box-shadow: 0 3px 0 #3a2648;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #fever-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #ff7eb3, #ff758c, #ffd166, #70e000, #4cc9f0);
+    background-size: 200% 100%;
+    animation: rainbowMove 2s linear infinite;
+    transition: width 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fever-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #3a2648;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 0 #fff;
+  }
+
+  @keyframes rainbowMove {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .bottom-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4px;
+  }
+
+  .shake-btn {
+    pointer-events: auto;
+    background: #a0e7e5;
+    border: 3px solid #3a2648;
+    border-radius: 22px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #3a2648;
+    box-shadow: 0 4px 0 #3a2648;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .shake-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #3a2648;
+  }
+
+  .shake-btn:disabled {
+    opacity: 0.55;
+    background: #e2e2e2;
+  }
+
+  .hint-pill {
+    background: rgba(255, 255, 255, 0.92);
+    border: 2.5px solid #3a2648;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3a2648;
+    box-shadow: 0 3px 0 #3a2648;
+  }
+
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 240, 246, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 20;
+    pointer-events: auto;
+    transition: opacity 0.25s;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .title-sticker {
+    background: #ffffff;
+    border: 4px solid #3a2648;
+    border-radius: 32px;
+    padding: 22px 26px;
+    box-shadow: 0 10px 0 #3a2648, 0 18px 30px rgba(255, 77, 141, 0.25);
+    transform: rotate(-2deg);
+    margin-bottom: 24px;
+    max-width: 340px;
+  }
+
+  .title-sticker h1 {
+    font-size: 42px;
+    line-height: 1;
+    color: #ff4d8d;
+    text-shadow: 3px 3px 0 #ffe066, -1px -1px 0 #3a2648, 1px -1px 0 #3a2648, -1px 1px 0 #3a2648, 1px 1px 0 #3a2648;
+    margin-bottom: 8px;
+  }
+
+  .title-sticker p {
+    font-size: 15px;
+    color: #3a2648;
+    line-height: 1.4;
+  }
+
+  .rules-card {
+    background: #fff9db;
+    border: 3px solid #3a2648;
+    border-radius: 22px;
+    padding: 14px 18px;
+    box-shadow: 0 5px 0 #3a2648;
+    margin-bottom: 24px;
+    text-align: left;
+    font-size: 14px;
+    color: #3a2648;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 330px;
+  }
+
+  .play-btn {
+    background: #ff6b9d;
+    color: #ffffff;
+    border: 4px solid #3a2648;
+    border-radius: 999px;
+    padding: 16px 42px;
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    box-shadow: 0 7px 0 #3a2648;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: transform 0.1s;
+    animation: pulseBtn 1.6s ease-in-out infinite;
+  }
+
+  .play-btn:active {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 #3a2648;
+  }
+
+  @keyframes pulseBtn {
+    0%, 100% { transform: scale(1) rotate(-1deg); }
+    50% { transform: scale(1.05) rotate(1deg); }
+  }
+</style>
+</head>
+<body>
+
+<div id="phone-wrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="ui-layer">
+    <div class="top-hud">
+      <div class="hud-row">
+        <div class="sticker-badge score-box">
+          <span>✨</span>
+          <span id="score-val">0</span>
+        </div>
+        <div class="sticker-badge best-box">
+          <span>👑 RÉCORD:</span>
+          <span id="best-val">0</span>
+        </div>
+        <button class="icon-btn" id="sound-btn" aria-label="Sonido">🔊</button>
+      </div>
+      <div class="fever-container">
+        <div id="fever-fill"></div>
+        <div id="fever-label">UWU FEVER ✨</div>
+      </div>
+    </div>
+
+    <div class="bottom-hud">
+      <button class="shake-btn" id="shake-btn">
+        <span>🫨 AGITAR FRASCO</span>
+        <span id="shake-cd"></span>
+      </button>
+      <div class="hint-pill" id="hint-pill">👆 Toca 3+ iguales</div>
+    </div>
+  </div>
+
+  <!-- Pantalla de Inicio -->
+  <div class="overlay-screen" id="start-screen">
+    <div class="title-sticker">
+      <h1>UWU POP!</h1>
+      <p>¡Libreta de pegatinas kawaii con física y reacciones en cadena! (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</p>
+    </div>
+    <div class="rules-card">
+      <div>🎯 <b>Desliza arriba</b> y suelta para lanzar pegatinas al frasco.</div>
+      <div>💥 <b>Toca 3 o más iguales</b> juntas para hacerlas explotar en cadena.</div>
+      <div>🌈 ¡Llena la barra <b>UWU FEVER</b> para activar bombas arcoíris y puntos x2!</div>
+    </div>
+    <button class="play-btn" id="start-btn">¡JUGAR! ✨</button>
+  </div>
+
+  <!-- Pantalla Game Over -->
+  <div class="overlay-screen hidden" id="gameover-screen">
+    <div class="title-sticker" style="transform: rotate(2deg);">
+      <h1 style="font-size: 36px; color: #ff595e;">¡FRASCO LLENO!</h1>
+      <p style="font-size: 18px; margin-top: 8px;">( >_< ) ¡Qué montón de pegatinas!</p>
+      <div style="margin-top: 14px; font-size: 22px; font-weight: 700; color: #3a2648;">
+        Puntos: <span id="final-score" style="color: #ff4d8d;">0</span>
+      </div>
+      <div style="font-size: 14px; color: #6c587a; margin-top: 4px;">
+        Mejor marca: <span id="final-best">0</span>
+      </div>
+    </div>
+    <button class="play-btn" id="restart-btn">OTRA VEZ 🔄</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrapper = document.getElementById('phone-wrapper');
+
+  // UI Elements
+  const scoreEl = document.getElementById('score-val');
+  const bestEl = document.getElementById('best-val');
+  const feverFillEl = document.getElementById('fever-fill');
+  const feverLabelEl = document.getElementById('fever-label');
+  const shakeBtn = document.getElementById('shake-btn');
+  const shakeCdEl = document.getElementById('shake-cd');
+  const soundBtn = document.getElementById('sound-btn');
+  const startScreen = document.getElementById('start-screen');
+  const gameoverScreen = document.getElementById('gameover-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const finalScoreEl = document.getElementById('final-score');
+  const finalBestEl = document.getElementById('final-best');
+
+  // Audio Synthesizer (Web Audio API - zero external files)
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playPopSound(combo = 1, isFever = false) {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    // Pentatonic scale frequencies
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+    const baseFreq = scale[Math.min(combo - 1, scale.length - 1)] * (isFever ? 1.25 : 1);
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq * 0.75, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.4, now + 0.14);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.17);
+  }
+
+  function playDropSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(190, now + 0.09);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
+
+  function playFeverSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, idx) => {
+      const now = audioCtx.currentTime + idx * 0.06;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    });
+  }
+
+  soundBtn.addEventListener('click', () => {
+    initAudio();
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+
+  // Sticker Types Definition
+  const STICKERS = [
+    { id: 0, name: 'Mochi Cat', color: '#ffb3c6', cheek: '#ff4d8d', ear: 'cat' },
+    { id: 1, name: 'Happy Berry', color: '#ff758f', cheek: '#ffe066', ear: 'leaf' },
+    { id: 2, name: 'Sleepy Star', color: '#ffe066', cheek: '#ff8fa3', ear: 'star' },
+    { id: 3, name: 'Pudding Bear', color: '#e6ccb2', cheek: '#ff8fa3', ear: 'bear' },
+    { id: 4, name: 'Blush Cloud', color: '#a0c4ff', cheek: '#ff758f', ear: 'cloud' }
+  ];
+
+  // Game State
+  let W = 390, H = 780, dpr = 1;
+  let jar = { x: 24, y: 145, w: 342, h: 560, dangerY: 205 };
+  let pieces = [];
+  let particles = [];
+  let shockwaves = [];
+  let floatingTexts = [];
+
+  let score = 0;
+  let bestScore = parseInt(localStorage.getItem('uwu_pop_best') || '0', 10);
+  bestEl.textContent = bestScore;
+
+  let fever = 0;
+  let isFever = false;
+  let feverTimer = 0;
+  const FEVER_DURATION = 8.0; // seconds
+
+  let comboCount = 0;
+  let comboTimer = 0;
+
+  let shakeCooldown = 0;
+  let screenShake = 0;
+  let hitstopTimer = 0;
+
+  let gameState = 'START'; // START, PLAYING, GAMEOVER
+  let dangerTimer = 0;
+
+  // Spawner state
+  let currentPiece = null;
+  let nextType = 0;
+  let aimX = 195;
+  let isAiming = false;
+  let spawnCooldown = 0;
+
+  function resize() {
+    const rect = wrapper.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padX = Math.max(16, W * 0.055);
+    const topY = 122;
+    const bottomY = H - 68;
+    jar = {
+      x: padX,
+      y: topY,
+      w: W - padX * 2,
+      h: bottomY - topY,
+      dangerY: topY + 62
+    };
+    aimX = Math.max(jar.x + 34, Math.min(jar.x + jar.w - 34, aimX));
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function getPieceRadius() {
+    return Math.max(22, Math.min(30, jar.w / 11.8));
+  }
+
+  function randomStickerType(allowRainbow = false) {
+    if (allowRainbow && Math.random() < 0.22) return 99; // Rainbow wild sticker
+    return Math.floor(Math.random() * STICKERS.length);
+  }
+
+  function spawnReadyPiece() {
+    const r = getPieceRadius();
+    currentPiece = {
+      type: nextType,
+      r: r,
+      x: aimX,
+      y: jar.y + 18,
+      scale: 0.1
+    };
+    nextType = randomStickerType(isFever);
+  }
+
+  function resetGame() {
+    pieces = [];
+    particles = [];
+    shockwaves = [];
+    floatingTexts = [];
+    score = 0;
+    fever = 0;
+    isFever = false;
+    feverTimer = 0;
+    comboCount = 0;
+    comboTimer = 0;
+    shakeCooldown = 0;
+    dangerTimer = 0;
+    spawnCooldown = 0;
+    scoreEl.textContent = '0';
+    updateFeverUI();
+
+    nextType = randomStickerType(false);
+    aimX = jar.x + jar.w / 2;
+
+    // Pre-fill 2 rows gently so the jar isn't empty
+    const r = getPieceRadius();
+    const cols = Math.floor((jar.w - 20) / (r * 2.05));
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < cols; col++) {
+        const px = jar.x + r + 10 + col * ((jar.w - r * 2 - 20) / Math.max(1, cols - 1)) + (Math.random() - 0.5) * 6;
+        const py = jar.y + jar.h - r - 6 - row * (r * 1.9);
+        createFallingPiece(px, py, Math.floor(Math.random() * STICKERS.length), r);
+      }
+    }
+    spawnReadyPiece();
+  }
+
+  function createFallingPiece(x, y, type, r) {
+    pieces.push({
+      id: Math.random(),
+      type: type,
+      x: x,
+      y: y,
+      vx: (Math.random() - 0.5) * 35,
+      vy: 40,
+      r: r,
+      angle: (Math.random() - 0.5) * 0.4,
+      vAngle: (Math.random() - 0.5) * 1.5,
+      squashX: 1,
+      squashY: 1,
+      blinkTimer: 1 + Math.random() * 3,
+      isBlinking: false,
+      shockTimer: 0,
+      clusterSize: 1,
+      bornTime: performance.now()
+    });
+  }
+
+  function dropCurrentPiece() {
+    if (!currentPiece || spawnCooldown > 0 || gameState !== 'PLAYING') return;
+    createFallingPiece(currentPiece.x, currentPiece.y, currentPiece.type, currentPiece.r);
+    playDropSound();
+    currentPiece = null;
+    spawnCooldown = 0.28;
+  }
+
+  // Input Handling (Touch & Mouse)
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function handlePointerDown(e) {
+    if (gameState !== 'PLAYING') return;
+    initAudio();
+    const pos = getPointerPos(e);
+
+    // Check if player tapped a cluster of 3+ pieces inside the jar
+    const tappedPiece = findPieceAt(pos.x, pos.y);
+    if (tappedPiece) {
+      const cluster = getConnectedCluster(tappedPiece);
+      if (cluster.length >= 3) {
+        popCluster(cluster, pos.x, pos.y);
+        return;
+      } else {
+        // Cute wiggle feedback when tapping < 3
+        tappedPiece.squashX = 1.25;
+        tappedPiece.squashY = 0.78;
+        tappedPiece.shockTimer = 0.35;
+        spawnFloatingText(tappedPiece.x, tappedPiece.y - 20, '¡Junta 3! (・ω・)', '#ff4d8d', 14);
+        return;
+      }
+    }
+
+    // Otherwise, aim spawner
+    isAiming = true;
+    updateAimX(pos.x);
+  }
+
+  function handlePointerMove(e) {
+    if (!isAiming || gameState !== 'PLAYING') return;
+    const pos = getPointerPos(e);
+    updateAimX(pos.x);
+  }
+
+  function handlePointerUp() {
+    if (!isAiming || gameState !== 'PLAYING') return;
+    isAiming = false;
+    dropCurrentPiece();
+  }
+
+  function updateAimX(x) {
+    const r = getPieceRadius();
+    aimX = Math.max(jar.x + r + 4, Math.min(jar.x + jar.w - r - 4, x));
+    if (currentPiece) currentPiece.x = aimX;
+  }
+
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handlePointerMove(e); }, { passive: false });
+  canvas.addEventListener('touchend', (e) => { e.preventDefault(); handlePointerUp(); }, { passive: false });
+
+  canvas.addEventListener('mousedown', handlePointerDown);
+  window.addEventListener('mousemove', handlePointerMove);
+  window.addEventListener('mouseup', handlePointerUp);
+
+  // Shake Jar Button
+  shakeBtn.addEventListener('click', () => {
+    if (shakeCooldown > 0 || gameState !== 'PLAYING') return;
+    initAudio();
+    shakeCooldown = 7.0;
+    screenShake = 14;
+    pieces.forEach(p => {
+      p.vy -= 260 + Math.random() * 140;
+      p.vx += (Math.random() - 0.5) * 320;
+      p.vAngle += (Math.random() - 0.5) * 6;
+      p.shockTimer = 0.7;
+    });
+    spawnFloatingText(W / 2, jar.y + jar.h * 0.45, '¡SHAKA SHAKA! ✨', '#3a2648', 22);
+  });
+
+  startBtn.addEventListener('click', () => {
+    initAudio();
+    startScreen.classList.add('hidden');
+    gameState = 'PLAYING';
+    resetGame();
+  });
+
+  restartBtn.addEventListener('click', () => {
+    initAudio();
+    gameoverScreen.classList.add('hidden');
+    gameState = 'PLAYING';
+    resetGame();
+  });
+
+  // Match-3 Cluster Detection
+  function findPieceAt(x, y) {
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      const dx = p.x - x;
+      const dy = p.y - y;
+      if (dx * dx + dy * dy <= (p.r * 1.18) * (p.r * 1.18)) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function areNeighbors(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const maxDist = (a.r + b.r) * 1.16;
+    return (dx * dx + dy * dy) <= maxDist * maxDist;
+  }
+
+  function getConnectedCluster(startPiece) {
+    // If rainbow wild sticker (99), match with any neighbor type or largest adjacent color
+    let targetType = startPiece.type;
+    if (targetType === 99) {
+      const counts = {};
+      pieces.forEach(other => {
+        if (other !== startPiece && other.type !== 99 && areNeighbors(startPiece, other)) {
+          counts[other.type] = (counts[other.type] || 0) + 1;
+        }
+      });
+      let bestT = 0, bestC = 0;
+      for (const [t, c] of Object.entries(counts)) {
+        if (c > bestC) { bestC = c; bestT = parseInt(t, 10); }
+      }
+      targetType = bestT;
+    }
+
+    const visited = new Set([startPiece]);
+    const queue = [startPiece];
+
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      for (const other of pieces) {
+        if (!visited.has(other) && (other.type === targetType || other.type === 99)) {
+          if (areNeighbors(curr, other)) {
+            visited.add(other);
+            queue.push(other);
+          }
+        }
+      }
+    }
+    return Array.from(visited);
+  }
+
+  function updateAllClusters() {
+    const globalVisited = new Set();
+    for (const p of pieces) {
+      if (p.type === 99) {
+        p.clusterSize = 3;
+        continue;
+      }
+      if (!globalVisited.has(p)) {
+        const cluster = getConnectedCluster(p);
+        cluster.forEach(member => {
+          member.clusterSize = cluster.length;
+          if (member.type !== 99) globalVisited.add(member);
+        });
+      }
+    }
+  }
+
+  function popCluster(cluster, tapX, tapY) {
+    comboCount++;
+    comboTimer = 2.6;
+
+    const count = cluster.length;
+    const mult = isFever ? 2 : 1;
+    const gained = count * count * 15 * comboCount * mult;
+    score += gained;
+    scoreEl.textContent = score;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestEl.textContent = bestScore;
+      localStorage.setItem('uwu_pop_best', bestScore);
+    }
+
+    // Charge Fever
+    if (!isFever) {
+      fever = Math.min(100, fever + count * 6.5 + comboCount * 3);
+      if (fever >= 100) {
+        activateFever();
+      }
+      updateFeverUI();
+    }
+
+    // Tactile Juice: Hitstop, Screen Shake & Sound
+    hitstopTimer = Math.min(0.055, 0.02 + count * 0.004);
+    screenShake = Math.min(18, 5 + count * 1.6);
+    playPopSound(comboCount, isFever);
+
+    const toRemove = new Set(cluster);
+    let cx = 0, cy = 0;
+
+    cluster.forEach(p => {
+      cx += p.x;
+      cy += p.y;
+      const st = p.type === 99 ? { color: '#ff7eb3' } : STICKERS[p.type];
+      spawnExplosion(p.x, p.y, st.color, count >= 5 ? 14 : 9);
+      shockwaves.push({
+        x: p.x,
+        y: p.y,
+        r: p.r * 0.5,
+        maxR: p.r * 2.4,
+        alpha: 0.9,
+        color: st.color
+      });
+    });
+
+    cx /= count;
+    cy /= count;
+
+    pieces = pieces.filter(p => !toRemove.has(p));
+
+    // Push nearby pieces gently for bouncy reaction
+    pieces.forEach(p => {
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1 && dist < 150) {
+        const force = (1 - dist / 150) * 180;
+        p.vx += (dx / dist) * force;
+        p.vy += (dy / dist) * force - 60;
+        p.squashX = 1.18;
+        p.squashY = 0.84;
+      }
+    });
+
+    // Comic Pop Callout
+    const callouts = ['UWU!', 'KAWAII!', 'SUGOI!', 'POP!!', 'MOCHI!'];
+    const word = count >= 6 ? 'MEGA UWU!! ✨' : (comboCount > 1 ? `${callouts[comboCount % callouts.length]} x${comboCount}` : `+${gained}`);
+    spawnFloatingText(cx, cy - 10, word, isFever ? '#ff4d8d' : '#3a2648', count >= 5 ? 24 : 19);
+  }
+
+  function activateFever() {
+    isFever = true;
+    feverTimer = FEVER_DURATION;
+    playFeverSound();
+    screenShake = 14;
+    spawnFloatingText(W / 2, jar.y + jar.h * 0.35, '🌈 UWU FEVER x2! 🌈', '#ff4d8d', 26);
+    // Turn 2 random pieces into Rainbow Wild Stickers!
+    for (let i = 0; i < 2 && pieces.length > 0; i++) {
+      const rp = pieces[Math.floor(Math.random() * pieces.length)];
+      rp.type = 99;
+      spawnExplosion(rp.x, rp.y, '#ffe066', 12);
+    }
+  }
+
+  function updateFeverUI() {
+    const pct = isFever ? (feverTimer / FEVER_DURATION) * 100 : fever;
+    feverFillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    feverLabelEl.textContent = isFever ? '🌈 ¡FEVER ACTIVO x2! 🌈' : 'UWU FEVER ✨';
+  }
+
+  function spawnExplosion(x, y, color, count) {
+    const shapes = ['circle', 'star', 'heart'];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const speed = 90 + Math.random() * 210;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        size: 5 + Math.random() * 6,
+        color: i % 3 === 0 ? '#ffffff' : (i % 4 === 0 ? '#ffe066' : color),
+        shape: shapes[i % shapes.length],
+        alpha: 1,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 10
+      });
+    }
+  }
+
+  function spawnFloatingText(x, y, text, color, size = 18) {
+    floatingTexts.push({
+      x: Math.max(60, Math.min(W - 60, x)),
+      y,
+      vy: -65,
+      text,
+      color,
+      size,
+      alpha: 1,
+      scale: 0.4
+    });
+  }
+
+  // Physics Step
+  function update(dt) {
+    if (gameState !== 'PLAYING') return;
+
+    if (hitstopTimer > 0) {
+      hitstopTimer -= dt;
+      return;
+    }
+
+    if (screenShake > 0) {
+      screenShake = Math.max(0, screenShake - dt * 45);
+    }
+
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) comboCount = 0;
+    }
+
+    if (shakeCooldown > 0) {
+      shakeCooldown = Math.max(0, shakeCooldown - dt);
+      shakeBtn.disabled = true;
+      shakeCdEl.textContent = `${Math.ceil(shakeCooldown)}s`;
+    } else {
+      shakeBtn.disabled = false;
+      shakeCdEl.textContent = '';
+    }
+
+    if (isFever) {
+      feverTimer -= dt;
+      if (feverTimer <= 0) {
+        isFever = false;
+        fever = 0;
+      }
+      updateFeverUI();
+    }
+
+    if (spawnCooldown > 0) {
+      spawnCooldown -= dt;
+      if (spawnCooldown <= 0) {
+        spawnReadyPiece();
+      }
+    }
+
+    if (currentPiece && currentPiece.scale < 1) {
+      currentPiece.scale = Math.min(1, currentPiece.scale + dt * 7);
+    }
+
+    const gravity = 860;
+    const subSteps = 4;
+    const subDt = dt / subSteps;
+
+    for (let step = 0; step < subSteps; step++) {
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        p.vy += gravity * subDt;
+        p.vx *= 0.996;
+        p.vy *= 0.996;
+
+        p.x += p.vx * subDt;
+        p.y += p.vy * subDt;
+        p.angle += p.vAngle * subDt;
+        p.vAngle *= 0.985;
+
+        // Jar Floor & Walls
+        const minX = jar.x + p.r;
+        const maxX = jar.x + jar.w - p.r;
+        const maxY = jar.y + jar.h - p.r;
+
+        if (p.x < minX) {
+          p.x = minX;
+          p.vx = Math.abs(p.vx) * 0.45;
+          p.vAngle += p.vy * 0.002;
+        } else if (p.x > maxX) {
+          p.x = maxX;
+          p.vx = -Math.abs(p.vx) * 0.45;
+          p.vAngle -= p.vy * 0.002;
+        }
+
+        if (p.y > maxY) {
+          if (p.vy > 180) {
+            p.squashX = 1.22;
+            p.squashY = 0.8;
+            if (p.vy > 360) p.shockTimer = 0.35;
+          }
+          p.y = maxY;
+          p.vy = -Math.abs(p.vy) * 0.32;
+          p.vx *= 0.88;
+          p.vAngle *= 0.85;
+        }
+      }
+
+      // Circle-to-Circle Collisions
+      for (let i = 0; i < pieces.length; i++) {
+        for (let j = i + 1; j < pieces.length; j++) {
+          const a = pieces[i];
+          const b = pieces[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const distSq = dx * dx + dy * dy;
+          const minDist = a.r + b.r;
+
+          if (distSq > 0.0001 && distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq);
+            const overlap = (minDist - dist) * 0.5;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            // Relative velocity along normal
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const restitution = 0.32;
+              const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+
+              // Rolling torque
+              const tangent = -rvx * ny + rvy * nx;
+              a.vAngle -= tangent * 0.0025;
+              b.vAngle += tangent * 0.0025;
+
+              if (Math.abs(velAlongNormal) > 260) {
+                a.squashX = b.squashX = 1.14;
+                a.squashY = b.squashY = 0.87;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Update animations & expressions
+    const now = performance.now();
+    let anyAboveDanger = false;
+
+    for (const p of pieces) {
+      p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
+      p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+
+      if (p.shockTimer > 0) p.shockTimer -= dt;
+
+      p.blinkTimer -= dt;
+      if (p.blinkTimer <= 0) {
+        if (p.isBlinking) {
+          p.isBlinking = false;
+          p.blinkTimer = 2 + Math.random() * 3.5;
+        } else {
+          p.isBlinking = true;
+          p.blinkTimer = 0.14;
+        }
+      }
+
+      // Check overflow danger line (ignore newly spawned pieces < 1.2s old)
+      if (now - p.bornTime > 1200 && (p.y - p.r) < jar.dangerY && Math.abs(p.vy) < 90) {
+        anyAboveDanger = true;
+      }
+    }
+
+    updateAllClusters();
+
+    if (anyAboveDanger) {
+      dangerTimer += dt;
+      if (dangerTimer >= 2.2) {
+        gameState = 'GAMEOVER';
+        finalScoreEl.textContent = score;
+        finalBestEl.textContent = bestScore;
+        gameoverScreen.classList.remove('hidden');
+      }
+    } else {
+      dangerTimer = Math.max(0, dangerTimer - dt * 1.5);
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.vy += 420 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.rot += pt.vRot * dt;
+      pt.alpha -= dt * 1.6;
+      if (pt.alpha <= 0) particles.splice(i, 1);
+    }
+
+    // Shockwaves
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 12);
+      sw.alpha -= dt * 2.4;
+      if (sw.alpha <= 0) shockwaves.splice(i, 1);
+    }
+
+    // Floating Texts
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.scale += (1 - ft.scale) * Math.min(1, dt * 14);
+      ft.alpha -= dt * 1.05;
+      if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  // Rendering
+  function drawBackground() {
+    // Kawaii Sticker-Book Grid Background
+    ctx.fillStyle = isFever ? '#fff0f7' : '#fff7fa';
+    ctx.fillRect(0, 0, W, H);
+
+    const gridSize = 26;
+    ctx.strokeStyle = isFever ? 'rgba(255, 117, 143, 0.22)' : 'rgba(255, 179, 198, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += gridSize) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+    }
+    for (let y = 0; y <= H; y += gridSize) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+
+    // Jar Container (Comic Sticker Frame)
+    ctx.save();
+    ctx.fillStyle = isFever ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.85)';
+    roundRect(ctx, jar.x, jar.y, jar.w, jar.h, 26);
+    ctx.fill();
+
+    // Danger Dashed Line
+    const dangerPulse = dangerTimer > 0 ? 0.5 + 0.5 * Math.sin(performance.now() * 0.02) : 0.45;
+    ctx.strokeStyle = `rgba(255, 77, 109, ${dangerPulse})`;
+    ctx.lineWidth = dangerTimer > 0 ? 3.5 : 2.5;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(jar.x + 12, jar.dangerY);
+    ctx.lineTo(jar.x + jar.w - 12, jar.dangerY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Jar Comic Border
+    ctx.strokeStyle = '#3a2648';
+    ctx.lineWidth = 4.5;
+    roundRect(ctx, jar.x, jar.y, jar.w, jar.h, 26);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAimGuide() {
+    if (!currentPiece || gameState !== 'PLAYING') return;
+
+    // Dotted drop line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 77, 141, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(currentPiece.x, currentPiece.y + currentPiece.r);
+    ctx.lineTo(currentPiece.x, jar.y + jar.h - 10);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw ready piece
+    drawStickerPiece({
+      x: currentPiece.x,
+      y: currentPiece.y,
+      r: currentPiece.r * currentPiece.scale,
+      type: currentPiece.type,
+      angle: 0,
+      squashX: 1,
+      squashY: 1,
+      clusterSize: 1,
+      isBlinking: false,
+      shockTimer: 0
+    });
+
+    // Next Piece Mini Sticker Badge (Top-Right inside jar)
+    const nx = jar.x + jar.w - 34;
+    const ny = jar.y + 32;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#3a2648';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(nx, ny, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#3a2648';
+    ctx.font = '700 9px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('NEXT', nx, ny - 13);
+
+    drawStickerPiece({
+      x: nx,
+      y: ny + 4,
+      r: 12,
+      type: nextType,
+      angle: 0,
+      squashX: 1,
+      squashY: 1,
+      clusterSize: 1,
+      isBlinking: false,
+      shockTimer: 0
+    }, true);
+    ctx.restore();
+  }
+
+  function drawStickerPiece(p, isMini = false) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(p.squashX, p.squashY);
+
+    const r = p.r;
+    const isRainbow = p.type === 99;
+    const st = isRainbow ? { color: '#ff8fab', cheek: '#ffe066', ear: 'star' } : STICKERS[p.type];
+
+    // Ready-to-pop glow pulse (3+ connected)
+    if (!isMini && p.clusterSize >= 3) {
+      const pulse = 1 + 0.08 * Math.sin(performance.now() * 0.012);
+      ctx.save();
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = isRainbow ? 'rgba(255, 224, 102, 0.55)' : 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // White Die-Cut Sticker Rim
+    if (!isMini) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ears / Toppings based on character
+    ctx.strokeStyle = '#3a2648';
+    ctx.lineWidth = isMini ? 2 : 3;
+    ctx.fillStyle = st.color;
+
+    if (st.ear === 'cat') {
+      // Cat ears
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(side * r * 0.35, -r * 0.72);
+        ctx.lineTo(side * r * 0.85, -r * 1.12);
+        ctx.lineTo(side * r * 0.88, -r * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else if (st.ear === 'bear') {
+      // Bear round ears
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.arc(side * r * 0.72, -r * 0.72, r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else if (st.ear === 'leaf') {
+      // Berry sprout
+      ctx.fillStyle = '#70e000';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.18, -r * 0.98, r * 0.26, r * 0.14, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(r * 0.18, -r * 0.98, r * 0.26, r * 0.14, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Main Body Fill
+    if (isRainbow) {
+      const grad = ctx.createLinearGradient(-r, -r, r, r);
+      grad.addColorStop(0, '#ff758f');
+      grad.addColorStop(0.33, '#ffe066');
+      grad.addColorStop(0.66, '#70e000');
+      grad.addColorStop(1, '#4cc9f0');
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = st.color;
+    }
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glossy Sticker Highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.32, -r * 0.38, r * 0.28, r * 0.15, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Comic Dark Outline
+    ctx.strokeStyle = '#3a2648';
+    ctx.lineWidth = isMini ? 2 : 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Kawaii Face Expressions
+    const eyeX = r * 0.34;
+    const eyeY = -r * 0.06;
+
+    // Rosy Cheeks
+    ctx.fillStyle = st.cheek;
+    ctx.beginPath();
+    ctx.ellipse(-eyeX * 1.15, eyeY + r * 0.22, r * 0.17, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(eyeX * 1.15, eyeY + r * 0.22, r * 0.17, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#3a2648';
+    ctx.fillStyle = '#3a2648';
+    ctx.lineWidth = isMini ? 1.6 : 2.4;
+    ctx.lineCap = 'round';
+
+    if (p.shockTimer > 0) {
+      // Surprised O_O face
+      ctx.beginPath();
+      ctx.arc(-eyeX, eyeY, r * 0.13, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeY, r * 0.13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, eyeY + r * 0.24, r * 0.11, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (p.clusterSize >= 3 && !isMini) {
+      // Excited ^w^ face when ready to pop!
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(side * eyeX - r * 0.12, eyeY + r * 0.04);
+        ctx.lineTo(side * eyeX, eyeY - r * 0.09);
+        ctx.lineTo(side * eyeX + r * 0.12, eyeY + r * 0.04);
+        ctx.stroke();
+      });
+      // Happy open mouth
+      ctx.fillStyle = '#ff4d8d';
+      ctx.beginPath();
+      ctx.arc(0, eyeY + r * 0.18, r * 0.15, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    } else if (p.isBlinking) {
+      // Cute -_- blink
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(side * eyeX - r * 0.11, eyeY);
+        ctx.lineTo(side * eyeX + r * 0.11, eyeY);
+        ctx.stroke();
+      });
+      // 'w' mouth
+      drawUwUMouth(ctx, 0, eyeY + r * 0.18, r * 0.14);
+    } else {
+      // Classic sparkling uwu eyes
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.arc(side * eyeX, eyeY, r * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+        // Eye sparkle
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(side * eyeX - r * 0.035, eyeY - r * 0.035, r * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3a2648';
+      });
+      drawUwUMouth(ctx, 0, eyeY + r * 0.18, r * 0.14);
+    }
+
+    ctx.restore();
+  }
+
+  function drawUwUMouth(ctx, x, y, w) {
+    ctx.beginPath();
+    ctx.arc(x - w * 0.5, y, w * 0.5, 0, Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + w * 0.5, y, w * 0.5, 0, Math.PI);
+    ctx.stroke();
+  }
+
+  function drawEffects() {
+    // Shockwaves
+    for (const sw of shockwaves) {
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Particles
+    for (const pt of particles) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.rot);
+      ctx.globalAlpha = Math.max(0, pt.alpha);
+      ctx.fillStyle = pt.color;
+      ctx.strokeStyle = '#3a2648';
+      ctx.lineWidth = 1.5;
+
+      if (pt.shape === 'star') {
+        drawStar(ctx, 0, 0, 5, pt.size, pt.size * 0.45);
+      } else if (pt.shape === 'heart') {
+        drawHeart(ctx, 0, 0, pt.size * 1.1);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, pt.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Comic Pop Floating Texts
+    for (const ft of floatingTexts) {
+      ctx.save();
+      ctx.translate(ft.x, ft.y);
+      ctx.scale(ft.scale, ft.scale);
+      ctx.globalAlpha = Math.max(0, ft.alpha);
+      ctx.font = `700 ${ft.size}px Fredoka, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(ft.text, 0, 0);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#3a2648';
+      ctx.strokeText(ft.text, 0, 0);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawHeart(ctx, x, y, size) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + size * 0.3);
+    ctx.bezierCurveTo(x, y - size * 0.3, x - size, y - size * 0.3, x - size, y + size * 0.2);
+    ctx.bezierCurveTo(x - size, y + size * 0.7, x, y + size * 1.0, x, y + size * 1.2);
+    ctx.bezierCurveTo(x, y + size * 1.0, x + size, y + size * 0.7, x + size, y + size * 0.2);
+    ctx.bezierCurveTo(x + size, y - size * 0.3, x, y - size * 0.3, x, y + size * 0.3);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Main Loop
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - lastTime) / 1000);
+    lastTime = now;
+
+    update(dt);
+
+    ctx.save();
+    if (screenShake > 0) {
+      const sx = (Math.random() - 0.5) * screenShake;
+      const sy = (Math.random() - 0.5) * screenShake;
+      ctx.translate(sx, sy);
+    }
+
+    drawBackground();
+    drawAimGuide();
+    for (const p of pieces) {
+      drawStickerPiece(p);
+    }
+    drawEffects();
+
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
