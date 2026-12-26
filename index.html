@@ -465,7 +465,6 @@
   let musicStep = 0;
   let musicTimer = 0;
 
-  // Melodía alegre en Do Mayor / Pentatónica Kawaii (frecuencias Hz)
   const MELODY = [
     523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 783.99,
     587.33, 698.46, 880.00, 987.77, 880.00, 783.99, 659.25, 587.33,
@@ -618,10 +617,6 @@
     { id: 4, name: 'Blush Cloud', color: '#a0c4ff', cheek: '#ff758f', ear: 'cloud' }
   ];
 
-  // Tipos especiales:
-  // 99 = Comodín Arcoíris (conecta cualquier grupo)
-  // 98 = Bomba Kawaii (explota en área al chocar)
-
   let W = 390, H = 780, dpr = 1;
   let jar = { x: 24, y: 120, w: 342, h: 550, dangerY: 182 };
   let pieces = [];
@@ -633,21 +628,17 @@
   let bestScore = parseInt(localStorage.getItem('uwu_pop_best_v2') || '0', 10);
   bestEl.textContent = bestScore;
 
-  // Reloj amable con bonificaciones
   const INITIAL_TIME = 90;
   let timeLeft = INITIAL_TIME;
 
-  // Fever
   let fever = 0;
   let isFever = false;
   let feverTimer = 0;
   const FEVER_DURATION = 8.0;
 
-  // Combos en cadena
   let comboCount = 0;
   let comboTimer = 0;
 
-  // Complementos (Power-Ups)
   let items = { bomb: 2, rainbow: 2, wand: 1 };
   let shakeCooldown = 0;
 
@@ -656,7 +647,6 @@
   let gameState = 'START';
   let dangerTimer = 0;
 
-  // Lanzador
   let currentPiece = null;
   let nextType = 0;
   let aimX = 195;
@@ -750,7 +740,6 @@
     nextType = randomStickerType(false);
     aimX = jar.x + jar.w / 2;
 
-    // Relleno inicial suave sin grupos de 3 pre-hechos
     const r = getPieceRadius();
     const cols = Math.floor((jar.w - 20) / (r * 2.08));
     const grid = [[], []];
@@ -780,7 +769,7 @@
       x: x,
       y: y,
       vx: (Math.random() - 0.5) * 25,
-      vy: 45,
+      vy: 140,
       r: r,
       angle: (Math.random() - 0.5) * 0.3,
       vAngle: (Math.random() - 0.5) * 1.2,
@@ -790,9 +779,9 @@
       isBlinking: false,
       shockTimer: 0,
       clusterSize: 1,
-      matchCharge: 0, // Tiempo que lleva conectado en grupo de 3+ antes de auto-explotar
+      matchCharge: 0,
       bornTime: performance.now(),
-      fuseTimer: type === 98 ? 0.55 : 0 // Mecha de la bomba
+      fuseTimer: type === 98 ? 0.55 : 0
     });
   }
 
@@ -801,13 +790,10 @@
     createFallingPiece(currentPiece.x, currentPiece.y, currentPiece.type, currentPiece.r);
     playDropSound();
     currentPiece = null;
-    spawnCooldown = 0.28;
+    spawnCooldown = 0.25;
     updateItemsUI();
   }
 
-  // ==========================================
-  // CONTROLES TÁCTILES Y BOTONES DE COMPLEMENTOS
-  // ==========================================
   function getPointerPos(e) {
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -852,7 +838,6 @@
   window.addEventListener('mousemove', handlePointerMove);
   window.addEventListener('mouseup', handlePointerUp);
 
-  // Botón Bomba Kawaii
   btnBomb.addEventListener('click', () => {
     if (gameState !== 'PLAYING' || !currentPiece || items.bomb <= 0) return;
     initAudio();
@@ -865,7 +850,6 @@
     updateItemsUI();
   });
 
-  // Botón Comodín Arcoíris
   btnRainbow.addEventListener('click', () => {
     if (gameState !== 'PLAYING' || !currentPiece || items.rainbow <= 0) return;
     initAudio();
@@ -878,7 +862,6 @@
     updateItemsUI();
   });
 
-  // Botón Varita Mágica (elimina el tipo más abundante del frasco)
   btnWand.addEventListener('click', () => {
     if (gameState !== 'PLAYING' || items.wand <= 0 || pieces.length === 0) return;
     initAudio();
@@ -900,7 +883,6 @@
     updateItemsUI();
   });
 
-  // Botón Agitar Frasco
   btnShake.addEventListener('click', () => {
     if (shakeCooldown > 0 || gameState !== 'PLAYING') return;
     initAudio();
@@ -929,9 +911,6 @@
     resetGame();
   });
 
-  // ==========================================
-  // DETECCIÓN AUTOMÁTICA DE 3+ Y REACCIONES EN CADENA
-  // ==========================================
   function areNeighbors(a, b) {
     const dx = a.x - b.x;
     const dy = a.y - b.y;
@@ -944,7 +923,6 @@
 
     let targetType = startPiece.type;
     if (targetType === 99) {
-      // El comodín adopta el color del vecino que forme el grupo más grande
       const neighborTypes = new Set();
       pieces.forEach(other => {
         if (other !== startPiece && other.type < 10 && areNeighbors(startPiece, other)) {
@@ -994,7 +972,6 @@
       });
 
       if (cluster.length >= 3) {
-        // Acumula carga rápida (0.24s) para que se vea el brillo ^w^ antes de explotar solo
         let ready = true;
         cluster.forEach(m => {
           m.matchCharge += dt;
@@ -1046,12 +1023,10 @@
 
     const count = cluster.length;
     const mult = isFever ? 2 : 1;
-    // Puntuación exponencial: cuantas más piezas y más combos, ¡dispara los puntos!
     const basePoints = count * 20 + Math.pow(Math.max(0, count - 2), 2) * 35;
     const gained = Math.round(basePoints * comboCount * mult);
     addScore(gained);
 
-    // Bonificación de tiempo por combos o grupos grandes (+4 piezas)
     let bonusSec = 0;
     if (count >= 4) bonusSec += (count - 3) * 2;
     if (comboCount >= 2) bonusSec += 2;
@@ -1059,7 +1034,6 @@
       timeLeft = Math.min(120, timeLeft + bonusSec);
     }
 
-    // Recargar Fever y premiar con complementos cada 4 combos
     if (!isFever) {
       fever = Math.min(100, fever + count * 7 + comboCount * 4);
       if (fever >= 100) activateFever();
@@ -1075,7 +1049,6 @@
       spawnFloatingText(W / 2, jar.y + 75, `🎁 ¡REGALO COMBO: ${label}!`, '#ff4d8d', 18);
     }
 
-    // Efectos sensoriales
     hitstopTimer = Math.min(0.05, 0.018 + count * 0.003);
     screenShake = Math.min(18, 5 + count * 1.5);
     playPopSound(comboCount, isFever);
@@ -1103,7 +1076,6 @@
 
     pieces = pieces.filter(p => !toRemove.has(p));
 
-    // Onda de empuje suave para facilitar nuevas reacciones en cadena
     pieces.forEach(p => {
       const dx = p.x - cx;
       const dy = p.y - cy;
@@ -1117,7 +1089,6 @@
       }
     });
 
-    // Cartel Comic Pop
     const callouts = ['UWU!', 'KAWAII!', 'SUGOI!', 'CHAIN!!', 'MOCHI!'];
     let label = `+${gained}`;
     if (comboCount > 1) {
@@ -1207,15 +1178,11 @@
     });
   }
 
-  // ==========================================
-  // BUCLE DE FÍSICA Y TIEMPO
-  // ==========================================
   function update(dt) {
     if (gameState !== 'PLAYING') return;
 
     updateMusic(dt);
 
-    // Temporizador
     timeLeft -= dt;
     if (timeLeft <= 0) {
       timeLeft = 0;
@@ -1270,7 +1237,7 @@
       currentPiece.scale = Math.min(1, currentPiece.scale + dt * 8);
     }
 
-    const gravity = 880;
+    const gravity = 1120;
     const subSteps = 4;
     const subDt = dt / subSteps;
 
@@ -1310,11 +1277,10 @@
           p.vy = -Math.abs(p.vy) * 0.28;
           p.vx *= 0.86;
           p.vAngle *= 0.84;
-          if (p.type === 98) p.fuseTimer = 0; // Explota al tocar suelo
+          if (p.type === 98) p.fuseTimer = 0;
         }
       }
 
-      // Colisiones entre pegatinas
       for (let i = 0; i < pieces.length; i++) {
         for (let j = i + 1; j < pieces.length; j++) {
           const a = pieces[i];
@@ -1364,13 +1330,11 @@
       }
     }
 
-    // Revisar bombas activadas
     const bombToBoom = pieces.find(p => p.type === 98 && p.fuseTimer <= 0);
     if (bombToBoom) {
       detonateBomb(bombToBoom);
     }
 
-    // Animaciones y línea de peligro
     const now = performance.now();
     let anyAboveDanger = false;
 
@@ -1396,7 +1360,6 @@
       }
     }
 
-    // ¡Auto-destrucción al conectar 3 o más!
     processAutoMatches(dt);
 
     if (anyAboveDanger) {
@@ -1408,7 +1371,6 @@
       dangerTimer = Math.max(0, dangerTimer - dt * 1.5);
     }
 
-    // Partículas
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.vy += 420 * dt;
@@ -1419,7 +1381,6 @@
       if (pt.alpha <= 0) particles.splice(i, 1);
     }
 
-    // Ondas expansivas
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
       sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 12);
@@ -1427,7 +1388,6 @@
       if (sw.alpha <= 0) shockwaves.splice(i, 1);
     }
 
-    // Textos flotantes
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y += ft.vy * dt;
@@ -1437,9 +1397,6 @@
     }
   }
 
-  // ==========================================
-  // RENDERIZADO KAWAII STICKER-BOOK
-  // ==========================================
   function drawBackground() {
     ctx.fillStyle = isFever ? '#fff0f7' : '#fff7fa';
     ctx.fillRect(0, 0, W, H);
@@ -1458,13 +1415,11 @@
     }
     ctx.stroke();
 
-    // Contenedor Frasco
     ctx.save();
     ctx.fillStyle = isFever ? 'rgba(255, 255, 255, 0.94)' : 'rgba(255, 255, 255, 0.86)';
     roundRect(ctx, jar.x, jar.y, jar.w, jar.h, 26);
     ctx.fill();
 
-    // Línea de peligro
     const dangerPulse = dangerTimer > 0 ? 0.5 + 0.5 * Math.sin(performance.now() * 0.02) : 0.45;
     ctx.strokeStyle = `rgba(255, 77, 109, ${dangerPulse})`;
     ctx.lineWidth = dangerTimer > 0 ? 3.5 : 2.5;
@@ -1475,7 +1430,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Borde exterior cómic
     ctx.strokeStyle = '#3a2648';
     ctx.lineWidth = 4.5;
     roundRect(ctx, jar.x, jar.y, jar.w, jar.h, 26);
@@ -1509,7 +1463,6 @@
       shockTimer: 0
     });
 
-    // Mini insignia NEXT
     const nx = jar.x + jar.w - 32;
     const ny = jar.y + 30;
     ctx.save();
@@ -1554,7 +1507,6 @@
       ? { color: '#4a4e69', cheek: '#ff4d8d', ear: 'fuse' }
       : (isRainbow ? { color: '#ff8fab', cheek: '#ffe066', ear: 'star' } : STICKERS[p.type]);
 
-    // Destello cuando está a punto de auto-explotar
     if (!isMini && p.clusterSize >= 3) {
       const pulse = 1 + 0.12 * Math.sin(performance.now() * 0.025);
       ctx.save();
@@ -1566,7 +1518,6 @@
       ctx.restore();
     }
 
-    // Borde blanco de pegatina troquelada
     if (!isMini) {
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -1606,7 +1557,6 @@
       ctx.fill();
       ctx.stroke();
     } else if (st.ear === 'fuse') {
-      // Mecha de bomba
       ctx.beginPath();
       ctx.moveTo(0, -r * 0.9);
       ctx.quadraticCurveTo(r * 0.3, -r * 1.35, r * 0.55, -r * 1.2);
@@ -1617,7 +1567,6 @@
       ctx.fill();
     }
 
-    // Relleno principal
     if (isRainbow) {
       const grad = ctx.createLinearGradient(-r, -r, r, r);
       grad.addColorStop(0, '#ff758f');
@@ -1633,20 +1582,17 @@
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brillo satinado
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.beginPath();
     ctx.ellipse(-r * 0.32, -r * 0.38, r * 0.28, r * 0.15, -0.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Contorno oscuro
     ctx.strokeStyle = '#3a2648';
     ctx.lineWidth = isMini ? 2 : 3.2;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Carita kawaii
     const eyeX = r * 0.34;
     const eyeY = -r * 0.06;
 
@@ -1663,7 +1609,6 @@
     ctx.lineCap = 'round';
 
     if (isBomb) {
-      // Carita traviesa >w<
       [-1, 1].forEach(side => {
         ctx.beginPath();
         ctx.moveTo(side * eyeX - side * r * 0.12, eyeY - r * 0.08);
